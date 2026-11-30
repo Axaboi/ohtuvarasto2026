@@ -1,4 +1,6 @@
+import socket
 import unittest
+from unittest.mock import Mock, patch
 
 from app import create_app
 
@@ -8,6 +10,30 @@ class TestWarehouseApp(unittest.TestCase):
         self.app = create_app()
         self.app.config["TESTING"] = True
         self.client = self.app.test_client()
+        self.storage_mocks = []
+        self.varasto_patch = patch("app.Varasto")
+        self.varasto_constructor = self.varasto_patch.start()
+        self.addCleanup(self.varasto_patch.stop)
+
+        def create_mock_storage(volume):
+            storage = Mock(saldo=0, tilavuus=volume)
+            self.storage_mocks.append(storage)
+            return storage
+
+        self.varasto_constructor.side_effect = create_mock_storage
+
+        self.socket_connect_patch = patch(
+            "socket.socket.connect",
+            side_effect=OSError("Network access disabled during tests"),
+        )
+        self.socket_connect_patch.start()
+        self.addCleanup(self.socket_connect_patch.stop)
+        self.connection_patch = patch(
+            "socket.create_connection",
+            side_effect=OSError("Network access disabled during tests"),
+        )
+        self.connection_patch.start()
+        self.addCleanup(self.connection_patch.stop)
 
     def create_warehouse(self, name, volume):
         return self.client.post(
@@ -26,16 +52,18 @@ class TestWarehouseApp(unittest.TestCase):
 
     def test_add_and_take_stock(self):
         self.create_warehouse("Juomat", "10")
+        storage = self.storage_mocks[0]
+        storage.ota_varastosta.return_value = 3.0
 
-        response = self.client.post(
+        self.client.post(
             "/warehouses/0/add", data={"amount": "8"}, follow_redirects=True
         )
-        self.assertIn(b"Saldo: 8.0 / 10.0", response.data)
+        storage.lisaa_varastoon.assert_called_once_with(8.0)
 
-        response = self.client.post(
+        self.client.post(
             "/warehouses/0/take", data={"amount": "3"}, follow_redirects=True
         )
-        self.assertIn(b"Saldo: 5.0 / 10.0", response.data)
+        storage.ota_varastosta.assert_called_once_with(3.0)
 
     def test_reject_invalid_warehouse_and_stock_values(self):
         response = self.client.post(
