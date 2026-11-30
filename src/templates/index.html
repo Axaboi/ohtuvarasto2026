@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="fi">
+  <head>
+    <meta charset="utf-8">
+    <title>Varastot</title>
+  </head>
+  <body>
+    <h1>Varastot</h1>
+
+    {% if message %}<p role="status">{{ message }}</p>{% endif %}
+    {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+
+    <h2>Luo varasto</h2>
+    <form action="{{ url_for('create_warehouse') }}" method="post">
+      <label for="name">Nimi</label>
+      <input id="name" name="name" required>
+      <label for="volume">Tilavuus</label>
+      <input id="volume" name="volume" type="number" min="0" step="any" required>
+      <button type="submit">Luo varasto</button>
+    </form>
+
+    <h2>Varastotilanne</h2>
+    {% if warehouses %}
+      {% for warehouse in warehouses %}
+        <section>
+          <h3>{{ warehouse.name }}</h3>
+          <p>Saldo: {{ warehouse.storage.saldo }} / {{ warehouse.storage.tilavuus }}</p>
+          <form action="{{ url_for('update_stock', warehouse_id=warehouse.id, action='add') }}" method="post">
+            <label for="add-{{ warehouse.id }}">Lisää määrä</label>
+            <input id="add-{{ warehouse.id }}" name="amount" type="number" min="0" step="any" required>
+            <button type="submit">Lisää</button>
+          </form>
+          <form action="{{ url_for('update_stock', warehouse_id=warehouse.id, action='take') }}" method="post">
+            <label for="take-{{ warehouse.id }}">Ota määrä</label>
+            <input id="take-{{ warehouse.id }}" name="amount" type="number" min="0" step="any" required>
+            <button type="submit">Ota</button>
+          </form>
+        </section>
+      {% endfor %}
+    {% else %}
+      <p>Varastoja ei ole vielä luotu.</p>
+    {% endif %}
+  </body>
+</html>
