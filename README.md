@@ -4,8 +4,8 @@
 
 [![codecov](https://codecov.io/github/Axaboi/ohtuvarasto2026/graph/badge.svg)](https://codecov.io/github/Axaboi/ohtuvarasto2026)
 
-Run the warehouse web interface with:
+Run the warehouse web interface from the repository root with:
 
 ```sh
-cd src && uv run flask --app app run
+uv run python src/index.py
 ```

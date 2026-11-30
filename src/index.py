@@ -1,21 +1,7 @@
-from varasto import Varasto
+from app import create_app
 
-
-def main():
-    juoma1 = Varasto(100.0)
-    juoma2 = Varasto(100.0, 20.2)
-
-    juoma1.lisaa_varastoon(50.7)
-    juoma1.ota_varastosta(3.14)
-
-
-    huono = Varasto(100.0, -50.7)
-    print(huono)
-
-    juoma2.lisaa_varastoon(1000.0)
-
-    juoma1.lisaa_varastoon(-666.0)
+app = create_app()
 
 
 if __name__ == "__main__":
-    main()
+    app.run()
