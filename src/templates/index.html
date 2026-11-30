@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warehouse inventory</title>
+    <style>
+        body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 900px; padding: 0 1rem; }
+        h1, h2 { margin-bottom: 0.5rem; }
+        form { align-items: end; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+        input, button { font: inherit; padding: 0.45rem; }
+        input { max-width: 12rem; }
+        button { cursor: pointer; }
+        .warehouse { border-top: 1px solid #bbb; margin-top: 1.5rem; padding: 1rem 0; }
+        .messages { list-style: none; padding: 0; }
+        .error { color: #a11; }
+        .success { color: #176b36; }
+        .stock-actions { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1rem; }
+        .stock-actions form { border-left: 2px solid #ddd; padding-left: 1rem; }
+        @media (max-width: 600px) {
+            body { margin-top: 1rem; }
+            .stock-actions { display: grid; }
+            .stock-actions form { border-left: 0; padding-left: 0; }
+        }
+    </style>
+</head>
+<body>
+    <h1>Warehouse inventory</h1>
+
+    {% if notice %}
+        <ul class="messages"><li class="{{ notice[0] }}">{{ notice[1] }}</li></ul>
+    {% endif %}
+
+    <section aria-labelledby="create-heading">
+        <h2 id="create-heading">Create a warehouse</h2>
+        <form action="{{ url_for('create_warehouse') }}" method="post">
+            <label>Name <input name="name" required></label>
+            <label>Volume <input name="volume" type="number" min="0.01" step="any" required></label>
+            <button type="submit">Create</button>
+        </form>
+    </section>
+
+    <section aria-labelledby="warehouses-heading">
+        <h2 id="warehouses-heading">Warehouses</h2>
+        {% for warehouse in warehouses %}
+            <article class="warehouse">
+                <h3>{{ warehouse.name }}</h3>
+                <p>Volume: {{ "%.6g"|format(warehouse.inventory.tilavuus) }} | Balance: {{ "%.6g"|format(warehouse.inventory.saldo) }}</p>
+                <div class="stock-actions">
+                    <form action="{{ url_for('add_stock', warehouse_id=warehouse.id) }}" method="post">
+                        <label>Add amount <input name="amount" type="number" min="0.01" step="any" required></label>
+                        <button type="submit">Add stock</button>
+                    </form>
+                    <form action="{{ url_for('take_stock', warehouse_id=warehouse.id) }}" method="post">
+                        <label>Take amount <input name="amount" type="number" min="0.01" step="any" required></label>
+                        <button type="submit">Take stock</button>
+                    </form>
+                </div>
+            </article>
+        {% else %}
+            <p>No warehouses yet.</p>
+        {% endfor %}
+    </section>
+</body>
+</html>
