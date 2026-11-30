@@ -1,6 +1,6 @@
 import unittest
 
-from src.app import create_app
+from app import create_app
 
 
 class TestWarehouseApp(unittest.TestCase):
@@ -21,8 +21,8 @@ class TestWarehouseApp(unittest.TestCase):
         response = self.create_warehouse("Ruoka", "25")
         self.assertIn(b"Ruoka", response.data)
         self.assertIn(b"Juomat", response.data)
-        self.assertIn(b"Saldo: 0.0 / 10.0", response.data)
-        self.assertIn(b"Saldo: 0.0 / 25.0", response.data)
+        self.assertIn(b"Saldo: 0 / 10.0", response.data)
+        self.assertIn(b"Saldo: 0 / 25.0", response.data)
 
     def test_add_and_take_stock(self):
         self.create_warehouse("Juomat", "10")

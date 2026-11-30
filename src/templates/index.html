@@ -11,7 +11,7 @@
     {% if error %}<p role="alert">{{ error }}</p>{% endif %}
 
     <h2>Luo varasto</h2>
-    <form action="{{ url_for('create_warehouse') }}" method="post">
+    <form action="{{ url_for('warehouse.create_warehouse') }}" method="post">
       <label for="name">Nimi</label>
       <input id="name" name="name" required>
       <label for="volume">Tilavuus</label>
@@ -25,12 +25,12 @@
         <section>
           <h3>{{ warehouse.name }}</h3>
           <p>Saldo: {{ warehouse.storage.saldo }} / {{ warehouse.storage.tilavuus }}</p>
-          <form action="{{ url_for('update_stock', warehouse_id=warehouse.id, action='add') }}" method="post">
+          <form action="{{ url_for('warehouse.update_stock', warehouse_id=warehouse.id, action='add') }}" method="post">
             <label for="add-{{ warehouse.id }}">Lisää määrä</label>
             <input id="add-{{ warehouse.id }}" name="amount" type="number" min="0" step="any" required>
             <button type="submit">Lisää</button>
           </form>
-          <form action="{{ url_for('update_stock', warehouse_id=warehouse.id, action='take') }}" method="post">
+          <form action="{{ url_for('warehouse.update_stock', warehouse_id=warehouse.id, action='take') }}" method="post">
             <label for="take-{{ warehouse.id }}">Ota määrä</label>
             <input id="take-{{ warehouse.id }}" name="amount" type="number" min="0" step="any" required>
             <button type="submit">Ota</button>

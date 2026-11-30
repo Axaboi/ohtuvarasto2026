@@ -7,5 +7,5 @@
 Run the warehouse web interface with:
 
 ```sh
-uv run flask --app src.app run
+cd src && uv run flask --app app run
 ```
